@@ -14,6 +14,7 @@ let mouseX = -1;
 let mouseY = -1;
 let hoveredRow = -1;
 let hoveredCol = -1;
+let turn = 1;
 
 function getSquareBounds(row, col) {
     const x = col * tileSize + tileSize / 2
@@ -25,29 +26,37 @@ function getSquareBounds(row, col) {
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
 
     mouseX = (e.clientX - rect.left) * scaleX;
-    mouseY = (e.clientY - rect.top) * scaleY;
 
     hoveredRow = -1;
     hoveredCol = -1;
 
-    for (let row = 0; row < board.length; row++) {
-        for (let col = 0; col < board[row].length; col++) {
-            const { x, y, size } = getSquareBounds(row, col);
-            if (mouseX > x && mouseX < x + size && mouseY > y && mouseY < y + size) {
-                hoveredRow = row;
-                hoveredCol = col;
-                return;
-            }
+    for (let col = 0; col < board[0].length; col++) {
+        const { x, size } = getSquareBounds(0, col);
+        if (mouseX > x && mouseX < x + size) {
+            hoveredRow = 0;
+            hoveredCol = col;
+            return;
         }
     }
 });
 
 canvas.addEventListener("click", () => {
     if (hoveredRow !== -1 && hoveredCol !== -1) {
-        board[hoveredRow][hoveredCol] = board[hoveredRow][hoveredCol] === 1 ? 0 : 1;
+        let dropRow = hoveredRow;
+
+        while (dropRow + 1 < board.length && board[dropRow + 1][hoveredCol] === 0) {
+            dropRow++;
+        }
+
+        if (board[dropRow][hoveredCol] === 0 && turn === 1) {
+            board[dropRow][hoveredCol] = 1;
+            turn = 2;
+        } else if (board[dropRow][hoveredCol] === 0 && turn === 2) {
+            board[dropRow][hoveredCol] = 2;
+            turn = 1;
+        }
     }
 });
 
@@ -58,11 +67,14 @@ function gameLoop() {
     for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < board[row].length; col++) {
             const { x, y, size } = getSquareBounds(row, col);
-            const isHovered = row === hoveredRow && col === hoveredCol;
-            const isActive = board[row][col] === 1;
+            const isHovered = col === hoveredCol;
+            const Blue = board[row][col] === 1;
+            const Red = board[row][col] === 2;
 
-            if (isActive) {
-                ctx.fillStyle = "rgb(110, 210, 140)";
+            if (Blue) {
+                ctx.fillStyle = "rgb(10, 10, 255)";
+            } else if (Red) {
+                ctx.fillStyle = "rgb(255, 10, 10)";
             } else if (isHovered) {
                 ctx.fillStyle = "rgb(200, 200, 200)";
             } else {
