@@ -15,6 +15,40 @@ let mouseY = -1;
 let hoveredRow = -1;
 let hoveredCol = -1;
 let turn = 1;
+let winner = 0;
+
+const DIRECTIONS = [
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, -1]
+];
+
+function checkWin() {
+    const rows = board.length;
+    const cols = board[0].length;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const player = board[r][c];
+            if (player === 0) continue;
+            
+            for (const [dRow, dCol] of DIRECTIONS) {
+                const endRow = r + dRow * 3;
+                const endCol = c + dCol * 3;
+
+                if (endRow < 0 || endRow >= rows || endCol < 0 || endCol >= cols) {
+                    continue;
+                }
+
+                if (board[r + dRow][c + dCol] === player && board[r + dRow * 2][c + dCol * 2] === player && board[endRow][endCol] === player) {
+                    return player;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 function getSquareBounds(row, col) {
     const x = col * tileSize + tileSize / 2
@@ -49,6 +83,7 @@ canvas.addEventListener("click", () => {
         while (dropRow + 1 < board.length && board[dropRow + 1][hoveredCol] === 0) {
             dropRow++;
         }
+        if (winner !== 0) return;
 
         if (board[dropRow][hoveredCol] === 0 && turn === 1) {
             board[dropRow][hoveredCol] = 1;
@@ -56,6 +91,11 @@ canvas.addEventListener("click", () => {
         } else if (board[dropRow][hoveredCol] === 0 && turn === 2) {
             board[dropRow][hoveredCol] = 2;
             turn = 1;
+        }
+
+        winner = checkWin();
+        if (winner !== 0) {
+            console.log(`Player ${winner} ${winner === 1 ? "Blue" : "Red"} wins!`);
         }
     }
 });
@@ -84,6 +124,8 @@ function gameLoop() {
             ctx.fillRect(x, y, size, size);
         }
     }
+
+    
 
     requestAnimationFrame(gameLoop);
 }
