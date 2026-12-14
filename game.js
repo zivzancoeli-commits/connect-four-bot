@@ -10,8 +10,17 @@ const board = [
 ];
 let tileSize = (canvas.height / 6);
 
-let mouseX = 0;
-let mouseY = 0;
+let mouseX = -1;
+let mouseY = -1;
+let hoveredRow = -1;
+let hoveredCol = -1;
+
+function getSquareBounds(row, col) {
+    const x = col * tileSize + tileSize / 2
+    const y = row * tileSize + 10;
+    const size = tileSize - 20;
+    return { x, y, size };
+}
 
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -20,24 +29,49 @@ canvas.addEventListener("mousemove", (e) => {
 
     mouseX = (e.clientX - rect.left) * scaleX;
     mouseY = (e.clientY - rect.top) * scaleY;
-})
+
+    hoveredRow = -1;
+    hoveredCol = -1;
+
+    for (let row = 0; row < board.length; row++) {
+        for (let col = 0; col < board[row].length; col++) {
+            const { x, y, size } = getSquareBounds(row, col);
+            if (mouseX > x && mouseX < x + size && mouseY > y && mouseY < y + size) {
+                hoveredRow = row;
+                hoveredCol = col;
+                return;
+            }
+        }
+    }
+});
+
+canvas.addEventListener("click", () => {
+    if (hoveredRow !== -1 && hoveredCol !== -1) {
+        board[hoveredRow][hoveredCol] = board[hoveredRow][hoveredCol] === 1 ? 0 : 1;
+    }
+});
 
 function gameLoop() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "white";
+
     for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < board[row].length; col++) {
-            ctx.fillRect(col * tileSize + tileSize / 2, row * tileSize + 10, tileSize - 20, tileSize - 20);
-            if (mouseX > col * tileSize + tileSize / 2 && mouseX < col * tileSize + tileSize / 2 + tileSize - 20 && mouseY > row * tileSize + 10 && mouseY < row * tileSize + 10 + tileSize - 20) {
+            const { x, y, size } = getSquareBounds(row, col);
+            const isHovered = row === hoveredRow && col === hoveredCol;
+            const isActive = board[row][col] === 1;
+
+            if (isActive) {
+                ctx.fillStyle = "rgb(110, 210, 140)";
+            } else if (isHovered) {
                 ctx.fillStyle = "rgb(200, 200, 200)";
-                ctx.fillRect(col * tileSize + tileSize / 2, row * tileSize + 10, tileSize - 20, tileSize - 20);
+            } else {
                 ctx.fillStyle = "white";
             }
+
+            ctx.fillRect(x, y, size, size);
         }
     }
-    ctx.fillStyle = "rgb(200, 200, 200)";
-    ctx.fillRect(mouseX, mouseY, 5, 5);
 
     requestAnimationFrame(gameLoop);
 }
