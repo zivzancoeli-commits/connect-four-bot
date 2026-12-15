@@ -16,6 +16,7 @@ let hoveredRow = -1;
 let hoveredCol = -1;
 let turn = 1;
 let winner = 0;
+let options = 0;
 
 const DIRECTIONS = [
     [0, 1],
@@ -57,6 +58,10 @@ function getSquareBounds(row, col) {
     return { x, y, size };
 }
 
+function botMove() {
+    
+}
+
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -77,25 +82,20 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("click", () => {
-    if (hoveredRow !== -1 && hoveredCol !== -1) {
-        let dropRow = hoveredRow;
+    if (turn === 1) {
 
-        while (dropRow + 1 < board.length && board[dropRow + 1][hoveredCol] === 0) {
-            dropRow++;
-        }
-        if (winner !== 0) return;
-
-        if (board[dropRow][hoveredCol] === 0 && turn === 1) {
-            board[dropRow][hoveredCol] = 1;
-            turn = 2;
-        } else if (board[dropRow][hoveredCol] === 0 && turn === 2) {
-            board[dropRow][hoveredCol] = 2;
-            turn = 1;
-        }
-
-        winner = checkWin();
-        if (winner !== 0) {
-            console.log(`Player ${winner} ${winner === 1 ? "Blue" : "Red"} wins!`);
+        if (hoveredRow !== -1 && hoveredCol !== -1) {
+            let dropRow = hoveredRow;
+    
+            while (dropRow + 1 < board.length && board[dropRow + 1][hoveredCol] === 0) {
+                dropRow++;
+            }
+            if (winner !== 0) return;
+    
+            if (board[dropRow][hoveredCol] === 0 && turn === 1) {
+                board[dropRow][hoveredCol] = 1;
+                turn = 2;
+            }
         }
     }
 });
@@ -103,14 +103,15 @@ canvas.addEventListener("click", () => {
 function gameLoop() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+    if (options === 0) winner = 3;
+    
     for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < board[row].length; col++) {
             const { x, y, size } = getSquareBounds(row, col);
             const isHovered = col === hoveredCol;
             const Blue = board[row][col] === 1;
             const Red = board[row][col] === 2;
-
+            
             if (Blue) {
                 ctx.fillStyle = "rgb(10, 10, 255)";
             } else if (Red) {
@@ -120,13 +121,50 @@ function gameLoop() {
             } else {
                 ctx.fillStyle = "white";
             }
-
+            
             ctx.fillRect(x, y, size, size);
         }
     }
 
+    if (turn === 2) {
+        botMove();
+    }
     
+    if (winner !== 0) {
+        ctx.textAlign = "center";
+        ctx.font = "84px sans-serif";
+        if (winner === 1) {
+            ctx.fillStyle = "blue";
+            ctx.fillText("Blue wins!", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Blue wins!", canvas.width / 2, canvas.height / 2);
+        } else if (winner === 2) {
+            ctx.fillStyle = "red";
+            ctx.fillText("Bob wins!", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Bob wins!", canvas.width / 2, canvas.height / 2);
+        } else {
+            ctx.fillStyle = "red";
+            ctx.fillText("Tie :(", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Tie :(", canvas.width / 2, canvas.height / 2);
+        }
+    }
 
+    options = 0;
+    for (let i = 0; i < board[0].length; i++) {
+        if (board[0][i] === 0) {
+            options++;
+        }
+    }
+    
+    winner = checkWin();
     requestAnimationFrame(gameLoop);
 }
 gameLoop();
