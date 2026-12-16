@@ -8,8 +8,9 @@ const board = [
     [0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0]
 ];
-let tileSize = (canvas.height / 6);
+let tileSize = (canvas.height / 8);
 
+let boardSize = canvas.height / 3 * 2;
 let mouseX = -1;
 let mouseY = -1;
 let hoveredRow = -1;
@@ -18,6 +19,9 @@ let turn = 1;
 let winner = 0;
 let options = 0;
 let difficulty = 6;
+let hard = 7;
+let medium = 6;
+let easy = 4;
 
 const DIRECTIONS = [
     [0, 1],
@@ -49,12 +53,13 @@ function checkWin() {
             }
         }
     }
+    if (winner === 3) return 3;
     return 0;
 }
 
 function getSquareBounds(row, col) {
-    const x = col * tileSize + tileSize / 2
-    const y = row * tileSize + 10;
+    const x = col * tileSize + tileSize / 4;
+    const y = row * tileSize + tileSize * 1.2;
     const size = tileSize - 20;
     return { x, y, size };
 }
@@ -127,18 +132,21 @@ function getLowestOpenRow(grid, col) {
 }
 
 function botMove() {
+    
     if (winner !== 0) return;
-
+    
     const maxMovesToTest = difficulty;
     let bestScore = -Infinity;
     let chosenCol = -1;
+    
+    const centerCol = Math.floor(board[0].length / 2);
 
     for (let col = 0; col < board[0].length; col++) {
         const row = getLowestOpenRow(board, col);
         if (row === -1) continue;
-
+        
         if (chosenCol === -1) chosenCol = col;
-
+        
         const firstClone = cloneGrid(board);
         firstClone[row][col] = 2;
 
@@ -148,6 +156,9 @@ function botMove() {
         } else {
             score = countOutcomes(firstClone, 1, maxMovesToTest - 1, true);
         }
+
+        const centerBonus = (centerCol - Math.abs(centerCol - col)) * 2;
+        score += centerBonus;
 
         if (score > bestScore) {
             bestScore = score;
@@ -226,22 +237,22 @@ function gameLoop() {
         }
     }
     
-    if (turn === 2 && winner !== 3) {
+    winner = checkWin();
+
+    if (turn === 2 && winner !== 3 && winner !== 1) {
         botMove();
     }
     
-    winner = checkWin();
-
     if (winner !== 0) {
         ctx.textAlign = "center";
         ctx.font = "84px sans-serif";
         if (winner === 1) {
             ctx.fillStyle = "blue";
-            ctx.fillText("Blue wins!", canvas.width / 2, canvas.height / 2);
+            ctx.fillText("Player wins!", canvas.width / 2, canvas.height / 2);
             ctx.strokeStyle = "black";
             ctx.lineWidth = 4;
             ctx.lineJoin = "round";
-            ctx.strokeText("Blue wins!", canvas.width / 2, canvas.height / 2);
+            ctx.strokeText("Player wins!", canvas.width / 2, canvas.height / 2);
         } else if (winner === 2) {
             ctx.fillStyle = "red";
             ctx.fillText("Bob wins!", canvas.width / 2, canvas.height / 2);
