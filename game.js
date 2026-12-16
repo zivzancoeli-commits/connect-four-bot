@@ -17,6 +17,7 @@ let hoveredCol = -1;
 let turn = 1;
 let winner = 0;
 let options = 0;
+let difficulty = 6;
 
 const DIRECTIONS = [
     [0, 1],
@@ -58,8 +59,108 @@ function getSquareBounds(row, col) {
     return { x, y, size };
 }
 
+function checkGridWinner(grid) {
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const dirs = [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [-1, 1],
+    ];
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const player = grid[r][c];
+            if (player === 0) continue;
+
+            for (const [dRow, dCol] of dirs) {
+                const endRow = r + dRow * 3;
+                const endCol = c + dCol * 3;
+                if (endRow < 0 || endRow >= rows || endCol < 0 || endCol >= cols) continue;
+
+                if (grid[r + dRow][c + dCol] === player && grid[r + dRow * 2][c + dCol * 2] === player && grid[endRow][endCol] === player) {
+                    return player;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+function countOutcomes(grid, currentPlayer, movesLeft, isPlayerReply = false) {
+    const win = checkGridWinner(grid);
+
+    if (win === 2) return 10;
+    if (win === 1) {
+        return isPlayerReply ? -100000 : -1;
+    }
+    if (movesLeft === 0) {
+        return 0;
+    }
+
+    let totalScore = 0;
+    const nextPlayer = currentPlayer === 1 ? 2 : 1;
+    const nextIsPlayerReply = currentPlayer === 2;
+
+    for (let col = 0; col < grid[0].length; col++) {
+        const row = getLowestOpenRow(grid, col);
+        if (row === -1) continue;
+
+        const nextGrid = cloneGrid(grid);
+        nextGrid[row][col] = currentPlayer;
+
+        totalScore += countOutcomes(nextGrid, nextPlayer, movesLeft - 1, nextIsPlayerReply);
+    }
+    return totalScore;
+}
+
+function cloneGrid(grid) {
+    return grid.map((row) => [...row]);
+}
+
+function getLowestOpenRow(grid, col) {
+    for (let r = grid.length - 1; r >= 0; r--) {
+        if (grid[r][col] === 0) return r;
+    }
+    return -1;
+}
+
 function botMove() {
+    if (winner !== 0) return;
+
+    const maxMovesToTest = difficulty;
+    let bestScore = -Infinity;
+    let chosenCol = -1;
+
+    for (let col = 0; col < board[0].length; col++) {
+        const row = getLowestOpenRow(board, col);
+        if (row === -1) continue;
+
+        if (chosenCol === -1) chosenCol = col;
+
+        const firstClone = cloneGrid(board);
+        firstClone[row][col] = 2;
+
+        let score = 0;
+        if (checkGridWinner(firstClone) === 2) {
+            score = 1000000;
+        } else {
+            score = countOutcomes(firstClone, 1, maxMovesToTest - 1, true);
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            chosenCol = col;
+        }
+    }
+
+    if (chosenCol !== -1) {
+        const dropRow = getLowestOpenRow(board, chosenCol);
+        board[dropRow][chosenCol] = 2;
+    }
     
+    turn = 1;
 }
 
 canvas.addEventListener("mousemove", (e) => {
@@ -103,7 +204,6 @@ canvas.addEventListener("click", () => {
 function gameLoop() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (options === 0) winner = 3;
     
     for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < board[row].length; col++) {
@@ -125,11 +225,13 @@ function gameLoop() {
             ctx.fillRect(x, y, size, size);
         }
     }
-
-    if (turn === 2) {
+    
+    if (turn === 2 && winner !== 3) {
         botMove();
     }
     
+    winner = checkWin();
+
     if (winner !== 0) {
         ctx.textAlign = "center";
         ctx.font = "84px sans-serif";
@@ -156,15 +258,15 @@ function gameLoop() {
             ctx.strokeText("Tie :(", canvas.width / 2, canvas.height / 2);
         }
     }
-
+    
     options = 0;
     for (let i = 0; i < board[0].length; i++) {
         if (board[0][i] === 0) {
             options++;
         }
     }
+    if (options === 0) winner = 3;
     
-    winner = checkWin();
     requestAnimationFrame(gameLoop);
 }
 gameLoop();
