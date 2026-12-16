@@ -177,8 +177,10 @@ function botMove() {
 canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
 
     mouseX = (e.clientX - rect.left) * scaleX;
+    mouseY = (e.clientY - rect.top) * scaleY;
 
     hoveredRow = -1;
     hoveredCol = -1;
@@ -188,7 +190,7 @@ canvas.addEventListener("mousemove", (e) => {
         if (mouseX > x && mouseX < x + size) {
             hoveredRow = 0;
             hoveredCol = col;
-            return;
+            break;
         }
     }
 });
@@ -210,6 +212,12 @@ canvas.addEventListener("click", () => {
             }
         }
     }
+    // hard button
+    if (mouseX > canvas.width / 5 * 4 - 45 && mouseX < canvas.width / 5 * 4 + 75 && mouseY > canvas.height / 3 - 20 && mouseY < canvas.height / 3 + 20) difficulty = hard;
+    // medium button
+    if (mouseX > canvas.width / 5 * 4 - 45 && mouseX < canvas.width / 5 * 4 + 75 && mouseY > canvas.height / 3 - 20 && mouseY < canvas.height / 3 + 20) difficulty = medium;
+    // easy button
+    if (mouseX > canvas.width / 5 * 4 - 45 && mouseX < canvas.width / 5 * 4 + 75 && mouseY > canvas.height / 3 - 20 && mouseY < canvas.height / 3 + 20) difficulty = easy;
 });
 
 function gameLoop() {
@@ -269,6 +277,36 @@ function gameLoop() {
             ctx.strokeText("Tie :(", canvas.width / 2, canvas.height / 2);
         }
     }
+
+    ctx.textAlign = "center"
+    ctx.font = "18px sans-serif";
+    //hard
+    if (difficulty === 7) {
+        ctx.fillStyle = "rgb(200, 200, 200)";
+    } else {
+        ctx.fillStyle = "white";
+    }
+    ctx.fillRect(canvas.width / 5 * 4 - 45, canvas.height / 3 - 20, 120, 40)
+    ctx.fillStyle = "black";
+    ctx.fillText("Hard", canvas.width / 5 * 4 + 15, canvas.height / 3 + 5);
+    //medium
+    if (difficulty === 6) {
+        ctx.fillStyle = "rgb(200, 200, 200)";
+    } else {
+        ctx.fillStyle = "white";
+    }
+    ctx.fillRect(canvas.width / 5 * 4 - 45, canvas.height / 3 + 60, 120, 40)
+    ctx.fillStyle = "black";
+    ctx.fillText("Medium", canvas.width / 5 * 4 + 15, canvas.height / 3 + 85);
+    //easy
+    if (difficulty === 4) {
+        ctx.fillStyle = "rgb(200, 200, 200)";
+    } else {
+        ctx.fillStyle = "white";
+    }
+    ctx.fillRect(canvas.width / 5 * 4 - 45, canvas.height / 3 + 140, 120, 40)
+    ctx.fillStyle = "black";
+    ctx.fillText("Easy", canvas.width / 5 * 4 + 15, canvas.height / 3 + 165);
     
     options = 0;
     for (let i = 0; i < board[0].length; i++) {
