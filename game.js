@@ -18,10 +18,10 @@ let hoveredCol = -1;
 let turn = 1;
 let winner = 0;
 let options = 0;
-let difficulty = 6;
 let hard = 8;
 let medium = 5;
 let easy = 3;
+let difficulty = medium;
 let botThinking = false;
 
 const DIRECTIONS = [
