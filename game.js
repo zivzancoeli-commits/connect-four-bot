@@ -235,8 +235,10 @@ canvas.addEventListener("click", () => {
 });
 
 function gameLoop() {
-    ctx.fillStyle = "black";
+    ctx.fillStyle = "rgb(40, 40, 40)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "black";
+    ctx.fillRect(5, 60, 420, 365)
     
     winner = checkWin();
     
@@ -276,38 +278,19 @@ function gameLoop() {
             } else {
                 ctx.fillStyle = "white";
             }
-            
-            ctx.fillRect(x, y, size, size);
+            ctx.beginPath();
+            ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "black";
+            ctx.font = "24px sans-serif";
+            ctx.textAlign = "center";
+            if (Blue || Red) {
+                ctx.fillText("4", x + size / 2, y + size / 2 + 8);
+            }
         }
     }
     
-    if (winner !== 0) {
-        ctx.textAlign = "center";
-        ctx.font = "84px sans-serif";
-        if (winner === 1) {
-            ctx.fillStyle = "blue";
-            ctx.fillText("Player wins!", canvas.width / 2, canvas.height / 2);
-            ctx.strokeStyle = "black";
-            ctx.lineWidth = 4;
-            ctx.lineJoin = "round";
-            ctx.strokeText("Player wins!", canvas.width / 2, canvas.height / 2);
-        } else if (winner === 2) {
-            ctx.fillStyle = "red";
-            ctx.fillText("Bob wins!", canvas.width / 2, canvas.height / 2);
-            ctx.strokeStyle = "black";
-            ctx.lineWidth = 4;
-            ctx.lineJoin = "round";
-            ctx.strokeText("Bob wins!", canvas.width / 2, canvas.height / 2);
-        } else {
-            ctx.fillStyle = "red";
-            ctx.fillText("Tie :(", canvas.width / 2, canvas.height / 2);
-            ctx.strokeStyle = "black";
-            ctx.lineWidth = 4;
-            ctx.lineJoin = "round";
-            ctx.strokeText("Tie :(", canvas.width / 2, canvas.height / 2);
-        }
-    }
-
+    
     // hard button
     if (mouseX > canvas.width / 5 * 4 - 45 && mouseX < canvas.width / 5 * 4 + 75 && mouseY > canvas.height / 3 - 20 && mouseY < canvas.height / 3 + 20) {
         ctx.fillStyle = "rgb(80, 80, 80)";
@@ -364,7 +347,33 @@ function gameLoop() {
     ctx.fillStyle = "black";
     ctx.fillText("Reset", canvas.width / 5 * 4 + 15, canvas.height / 3 + 245);
     
-
+    if (winner !== 0) {
+        ctx.textAlign = "center";
+        ctx.font = "84px sans-serif";
+        if (winner === 1) {
+            ctx.fillStyle = "blue";
+            ctx.fillText("Player wins!", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Player wins!", canvas.width / 2, canvas.height / 2);
+        } else if (winner === 2) {
+            ctx.fillStyle = "red";
+            ctx.fillText("Bob wins!", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Bob wins!", canvas.width / 2, canvas.height / 2);
+        } else {
+            ctx.fillStyle = "red";
+            ctx.fillText("Tie :(", canvas.width / 2, canvas.height / 2);
+            ctx.strokeStyle = "black";
+            ctx.lineWidth = 4;
+            ctx.lineJoin = "round";
+            ctx.strokeText("Tie :(", canvas.width / 2, canvas.height / 2);
+        }
+    }
+    
     options = 0;
     for (let i = 0; i < board[0].length; i++) {
         if (board[0][i] === 0) {
