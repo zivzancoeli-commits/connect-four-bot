@@ -20,8 +20,8 @@ let winner = 0;
 let options = 0;
 let difficulty = 6;
 let hard = 8;
-let medium = 6;
-let easy = 4;
+let medium = 5;
+let easy = 3;
 let botThinking = false;
 
 const DIRECTIONS = [
@@ -239,6 +239,11 @@ function gameLoop() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "black";
     ctx.fillRect(5, 60, 420, 365)
+
+    ctx.fillStyle = "rgb(255, 255, 255)"
+    ctx.textAlign = "center";
+    ctx.font = "44px sans-serif";
+    ctx.fillText("Connect 4", canvas.width / 2, 40)
     
     winner = checkWin();
     
